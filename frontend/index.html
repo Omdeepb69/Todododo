@@ -1,53 +1,151 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="A small todo list backed by FastAPI and Redis.">
   <title>Rahaat · Todo</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <div class="aurora" aria-hidden="true">
+    <span class="aurora__blob aurora__blob--one"></span>
+    <span class="aurora__blob aurora__blob--two"></span>
+  </div>
+
   <main class="app">
-    <header class="app__header">
-      <h1>Todo</h1>
-      <p class="app__subtitle">FastAPI + Redis</p>
+    <header class="masthead">
+      <div class="masthead__text">
+        <h1 class="masthead__title">Todo</h1>
+        <p class="masthead__subtitle">
+          <span class="dot" aria-hidden="true"></span>
+          FastAPI · Redis
+        </p>
+      </div>
+
+      <div class="masthead__tools">
+        <div class="progress" role="img" aria-labelledby="progress-label">
+          <svg class="progress__ring" viewBox="0 0 48 48" width="48" height="48" aria-hidden="true">
+            <circle class="progress__track" cx="24" cy="24" r="19"></circle>
+            <circle class="progress__value" cx="24" cy="24" r="19"></circle>
+          </svg>
+          <span id="progress-label" class="progress__label">0%</span>
+        </div>
+
+        <button id="theme-toggle" class="icon-button" type="button" aria-label="Switch theme" title="Switch theme (T)">
+          <svg class="icon icon--moon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/>
+          </svg>
+          <svg class="icon icon--sun" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="4.2"/>
+            <path d="M12 2.4v2.6M12 19v2.6M2.4 12h2.6M19 12h2.6M5.2 5.2l1.9 1.9M16.9 16.9l1.9 1.9M18.8 5.2l-1.9 1.9M7.1 16.9l-1.9 1.9"/>
+          </svg>
+        </button>
+      </div>
     </header>
 
-    <div id="status" class="status" role="status" aria-live="polite" hidden></div>
-
-    <form id="composer" class="composer" autocomplete="off">
-      <input
-        id="new-title"
-        class="composer__input"
-        type="text"
-        name="title"
-        placeholder="What needs doing?"
-        maxlength="500"
-        aria-label="New todo title"
-        required>
-      <button class="composer__submit" type="submit">Add</button>
+    <form id="composer" class="composer" autocomplete="off" novalidate>
+      <label class="composer__field">
+        <span class="sr-only">New todo title</span>
+        <input
+          id="new-title"
+          class="composer__input"
+          type="text"
+          name="title"
+          placeholder="What needs doing?"
+          maxlength="500"
+          autocomplete="off"
+          spellcheck="false">
+      </label>
+      <button class="composer__submit" type="submit">
+        <span class="composer__submit-text">Add</span>
+        <kbd class="composer__kbd" aria-hidden="true">↵</kbd>
+      </button>
     </form>
 
-    <ul id="list" class="list"></ul>
+    <section class="toolbar" aria-label="Search and filter">
+      <label class="search">
+        <svg class="search__icon" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="11" cy="11" r="6.5"/>
+          <path d="m16 16 4.5 4.5"/>
+        </svg>
+        <span class="sr-only">Search todos</span>
+        <input id="search" class="search__input" type="search" placeholder="Search" autocomplete="off" spellcheck="false">
+      </label>
 
-    <p id="empty" class="empty" hidden>Nothing here yet.</p>
+      <div class="segmented" role="group" aria-label="Filter todos">
+        <button class="segmented__button is-active" data-filter="all" type="button" aria-pressed="true">
+          All <span class="segmented__count" data-count="all">0</span>
+        </button>
+        <button class="segmented__button" data-filter="active" type="button" aria-pressed="false">
+          Active <span class="segmented__count" data-count="active">0</span>
+        </button>
+        <button class="segmented__button" data-filter="done" type="button" aria-pressed="false">
+          Done <span class="segmented__count" data-count="done">0</span>
+        </button>
+      </div>
+    </section>
+
+    <div class="board" aria-busy="true">
+      <ul id="list" class="list"></ul>
+
+      <div id="skeleton" class="skeleton" aria-hidden="true">
+        <span class="skeleton__row"></span>
+        <span class="skeleton__row"></span>
+        <span class="skeleton__row"></span>
+      </div>
+
+      <div id="empty" class="empty" hidden>
+        <svg class="empty__art" viewBox="0 0 64 64" aria-hidden="true">
+          <rect x="12" y="10" width="40" height="46" rx="7"/>
+          <path d="M22 24h20M22 32h20M22 40h12"/>
+        </svg>
+        <p class="empty__title">Nothing here</p>
+        <p class="empty__hint">Add your first task above.</p>
+      </div>
+    </div>
 
     <footer class="footer">
-      <span id="count" class="footer__count">0 items</span>
-      <nav class="filters" aria-label="Filter todos">
-        <button class="filters__button is-active" data-filter="all" type="button">All</button>
-        <button class="filters__button" data-filter="active" type="button">Active</button>
-        <button class="filters__button" data-filter="done" type="button">Done</button>
-      </nav>
-      <button id="clear-completed" class="footer__clear" type="button">Clear done</button>
+      <span id="count" class="footer__count">0 left</span>
+      <button id="clear-completed" class="footer__clear" type="button" disabled>Clear done</button>
     </footer>
+
+    <p class="hints">
+      <kbd>/</kbd> new task <span aria-hidden="true">·</span>
+      <kbd>⌘K</kbd> search <span aria-hidden="true">·</span>
+      <kbd>Esc</kbd> clear search
+    </p>
   </main>
+
+  <div id="toasts" class="toasts" role="status" aria-live="polite"></div>
 
   <template id="todo-template">
     <li class="item">
-      <input class="item__toggle" type="checkbox" aria-label="Mark done">
-      <span class="item__title" tabindex="0" role="button" title="Double-click to edit"></span>
-      <button class="item__delete" type="button" aria-label="Delete todo">×</button>
+      <label class="check">
+        <input class="item__toggle" type="checkbox">
+        <span class="check__box" aria-hidden="true">
+          <svg class="check__tick" viewBox="0 0 16 16"><path d="m3.5 8.5 3 3 6-6.5"/></svg>
+        </span>
+      </label>
+
+      <div class="item__body">
+        <span class="item__title" role="button" tabindex="0" title="Double-click to edit"></span>
+        <span class="item__meta"></span>
+      </div>
+
+      <div class="item__actions">
+        <button class="icon-button item__edit" type="button" aria-label="Edit todo" title="Edit">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 20h4l10-10a2.8 2.8 0 0 0-4-4L4 16v4Z"/>
+          </svg>
+        </button>
+        <button class="icon-button item__delete" type="button" aria-label="Delete todo" title="Delete">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M5 7h14M10 7V4.5h4V7M7 7l.8 12.2a1.6 1.6 0 0 0 1.6 1.5h5.2a1.6 1.6 0 0 0 1.6-1.5L17 7"/>
+          </svg>
+        </button>
+      </div>
     </li>
   </template>
 
