@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rahaat · Todo</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="app">
+    <header class="app__header">
+      <h1>Todo</h1>
+      <p class="app__subtitle">FastAPI + Redis</p>
+    </header>
+
+    <div id="status" class="status" role="status" aria-live="polite" hidden></div>
+
+    <form id="composer" class="composer" autocomplete="off">
+      <input
+        id="new-title"
+        class="composer__input"
+        type="text"
+        name="title"
+        placeholder="What needs doing?"
+        maxlength="500"
+        aria-label="New todo title"
+        required>
+      <button class="composer__submit" type="submit">Add</button>
+    </form>
+
+    <ul id="list" class="list"></ul>
+
+    <p id="empty" class="empty" hidden>Nothing here yet.</p>
+
+    <footer class="footer">
+      <span id="count" class="footer__count">0 items</span>
+      <nav class="filters" aria-label="Filter todos">
+        <button class="filters__button is-active" data-filter="all" type="button">All</button>
+        <button class="filters__button" data-filter="active" type="button">Active</button>
+        <button class="filters__button" data-filter="done" type="button">Done</button>
+      </nav>
+      <button id="clear-completed" class="footer__clear" type="button">Clear done</button>
+    </footer>
+  </main>
+
+  <template id="todo-template">
+    <li class="item">
+      <input class="item__toggle" type="checkbox" aria-label="Mark done">
+      <span class="item__title" tabindex="0" role="button" title="Double-click to edit"></span>
+      <button class="item__delete" type="button" aria-label="Delete todo">×</button>
+    </li>
+  </template>
+
+  <script src="app.js"></script>
+</body>
+</html>
